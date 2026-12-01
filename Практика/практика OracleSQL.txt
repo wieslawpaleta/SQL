@@ -227,7 +227,37 @@ WHERE e.department_id <> m.department_id;
 выведите их имя, фамилию и количество прямых подчинённых. 
 Отсортируйте результат по убыванию количества подчинённых.
 
+SELECT
+    m.first_name,
+    m.last_name,
+    COUNT(e.employee_id) AS subordinates_count
+FROM employees e 
+INNER JOIN employees m
+ON e.manager_id = m.employee_id
+GROUP BY 
+    m.employee_id,
+    m.first_name,
+    m.last_name
+ORDER BY subordinates_count DESC;
+
+
 13. Зарплата выше средней по своему отделу
 Выведите имя, фамилию, department_id и зарплату сотрудников, 
 чья зарплата выше средней зарплаты по их отделу. 
 Используйте оконную функцию AVG() OVER()
+
+SELECT 
+    first_name,
+    last_name,
+    department_id,
+    salary
+FROM (
+    SELECT 
+        first_name,
+        last_name,
+        department_id,
+        salary,
+        AVG(salary) OVER (PARTITION BY department_id) AS avg_dept_salary
+    FROM employees
+)
+WHERE salary > avg_dept_salary;
