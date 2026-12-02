@@ -254,3 +254,45 @@ JOIN order_details od ON o.order_id = od.order_id
 GROUP BY e.employee_id, e.first_name, e.last_name
 HAVING SUM(od.unit_price * od.quantity) > 100000
 ORDER BY total_sales DESC;
+
+
+22. Выведите название товара (product_name) и 
+его цену (unit_price) для всех товаров, 
+цена которых находится в диапазоне от 30 до 60 включительно, 
+а в названии не встречается слово 'Sauce'. 
+Отсортируйте по убыванию цены.
+
+SELECT product_name, unit_price 
+FROM products
+WHERE unit_price BETWEEN 30 AND 60 
+AND product_name NOT LIKE '%Sauce%'
+ORDER BY unit_price DESC;
+
+
+23. Найдите заказы (order_id, customer_id, order_date, required_date, shipped_date), 
+которые были отправлены позже требуемой даты 
+(shipped_date > required_date). 
+Дополнительно выведите количество дней просрочки как delay_days.
+Отсортируйте по убыванию просрочки.
+
+SELECT order_id, customer_id, order_date, required_date, shipped_date, 
+(shipped_date - required_date) AS delay_days
+FROM orders
+WHERE shipped_date > required_date
+ORDER BY delay_days DESC;
+
+
+24. Выведите название продукта (product_name), 
+его цену (unit_price) и текстовую категорию цены (price_segment):
+• 'Бюджетный' — если цена меньше 15;
+• 'Средний' — если цена от 15 до 40 включительно;
+• 'Премиум' — если цена выше 40.
+
+SELECT product_name, unit_price, 
+	CASE 
+		WHEN unit_price < 15 THEN 'Бюджетный'
+		WHEN unit_price BETWEEN 15 AND 40 THEN 'Средний'
+		ELSE 'Премиум'
+	END AS price_segment
+FROM products
+ORDER BY unit_price;
