@@ -392,15 +392,36 @@ Używaj kodu z rozwagą.
 
 Задание 14: Условная агрегация (CASE WHEN внутри SUM)
 
-• Цель: В одной строке для каждого года оформления заказа (YEAR(OrderDate)) вывести количество заказов, сделанных онлайн (OnlineOrderFlag = 1), и количество заказов через менеджеров (OnlineOrderFlag = 0).
+• Цель: В одной строке для каждого года оформления заказа (YEAR(OrderDate)) 
+вывести количество заказов, сделанных онлайн (OnlineOrderFlag = 1), 
+и количество заказов через менеджеров (OnlineOrderFlag = 0).
 • Таблица: Sales.SalesOrderHeader
-• Подсказка: Используйте конструкцию SUM(CASE WHEN ... THEN 1 ELSE 0 END) и группировку по году.
+• Подсказка: Используйте конструкцию SUM(CASE WHEN ... THEN 1 ELSE 0 END) 
+и группировку по году.
 
-
+SELECT
+    YEAR(OrderDate) AS OrderYear,
+    SUM(CASE WHEN OnlineOrderFlag = 1 THEN 1 ELSE 0 END) AS OnlineOrders,
+    SUM(CASE WHEN OnlineOrderFlag = 0 THEN 1 ELSE 0 END) AS ManageOrders
+FROM
+    Sales.SalesOrderHeader
+GROUP BY
+    YEAR(OrderDate)
+ORDER BY
+    OrderYear;
 
 Задание 15: Извлечение подстроки по регулярному выражению (SQL Server 2025 — REGEXP_SUBSTR)
 
-• Цель: Из таблицы Production.Product извлечь только буквенный префикс артикула (ProductNumber, например, из 'FR-R92B-58' получить 'FR').
+• Цель: Из таблицы Production.Product извлечь только буквенный префикс артикула (
+    ProductNumber, например, из 'FR-R92B-58' получить 'FR').
 • Таблица: Production.Product
-• Подсказка: Используйте новую функцию SQL Server 2025 REGEXP_SUBSTR(столбец, 'шаблон'). Шаблон для букв в начале строки: '^[A-Z]+'.
+• Подсказка: Используйте новую функцию SQL Server 2025 
+REGEXP_SUBSTR(столбец, 'шаблон'). 
+Шаблон для букв в начале строки: '^[A-Z]+'.
 
+SELECT 
+    ProductID,
+    ProductNumber,
+    REGEXP_SUBSTR(ProductNumber, '^[A-Z]+') AS LetterPrefix
+FROM 
+    Production.Product;
