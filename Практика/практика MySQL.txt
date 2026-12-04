@@ -318,8 +318,47 @@ HAVING COUNT(fa1.film_id) >= 3
 ORDER BY shared_films DESC;
 
 
-25. Найдите имена, фамилии и email клиентов, которые брали в аренду фильмы абсолютно всех существующих в базе категорий.
+25. Найдите имена, фамилии и email клиентов, 
+которые брали в аренду фильмы абсолютно всех существующих в базе категорий.
 
-26. Для каждого клиента определите, сколько дней прошло между его самой первой и самой последней арендой. Выведите ID клиента, его фамилию, дату первой аренды, дату последней аренды и разницу в днях. Отфильтруйте тех, кто пользовался прокатом только один день.
+SELECT 
+    c.first_name, 
+    c.last_name, 
+    c.email
+FROM customer c
+JOIN rental r ON c.customer_id = r.customer_id
+JOIN inventory i ON r.inventory_id = i.inventory_id
+JOIN film_category fc ON i.film_id = fc.film_id
+GROUP BY c.customer_id, c.first_name, c.last_name, c.email
+HAVING COUNT(DISTINCT fc.category_id) = (SELECT COUNT(*) FROM category);
 
-27. Найдите все фильмы, в описании (description) которых одновременно встречаются слова Drama и Robot (регистр не важен). Выведите название фильма, год выпуска и описание.
+
+26. Для каждого клиента определите, сколько дней прошло
+между его самой первой и самой последней арендой. 
+Выведите ID клиента, его фамилию, дату первой аренды, 
+дату последней аренды и разницу в днях. Отфильтруйте тех, 
+кто пользовался прокатом только один день.
+
+SELECT 
+    c.customer_id,
+    c.last_name,
+    MIN(r.rental_date) AS first_rental,
+    MAX(r.rental_date) AS last_rental,
+    DATEDIFF(MAX(r.rental_date), MIN(r.rental_date)) AS days_diff
+FROM customer c
+JOIN rental r ON c.customer_id = r.customer_id
+GROUP BY c.customer_id, c.last_name
+HAVING days_diff > 0;
+
+
+27. Найдите все фильмы, в описании (description) 
+которых одновременно встречаются слова Drama и Robot (регистр не важен). 
+Выведите название фильма, год выпуска и описание.
+
+SELECT 
+    title, 
+    release_year, 
+    description
+FROM film
+WHERE description LIKE '%Drama%' 
+  AND description LIKE '%Robot%';
