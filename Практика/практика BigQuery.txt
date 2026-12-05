@@ -93,11 +93,41 @@ GROUP BY
   term;
 
 
-5. Определите, в какой именно год слова 'computer', 'typewriter' и 'smartphone' достигли максимальной популярности за всю историю наблюдений, и сколько раз они встретились в этот пиковый год. Используйте оконные функции (ROW_NUMBER или QUALIFY).
+5. Определите, в какой именно год слова 'computer', 'typewriter' и 'smartphone' 
+достигли максимальной популярности за всю историю наблюдений, 
+и сколько раз они встретились в этот пиковый год. 
+Используйте оконные функции (ROW_NUMBER или QUALIFY).
 Столбцы: term, peak_year, max_frequency.
+
+SELECT
+  term,
+  y.year AS peak_year,
+  y.term_frequency AS max_frequency
+FROM `bigquery-public-data.google_books_ngrams_2020.eng_1`
+CROSS JOIN UNNEST(years) AS y
+WHERE term IN ('computer', 'typewriter', 'smartphone')
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY term
+  ORDER BY y.term_frequency DESC
+) = 1
+ORDER BY term;
+
 
 6. В структуре years помимо term_frequency (сколько раз слово встретилось) есть поле document_frequency (в скольких уникальных книгах оно встретилось). Посчитайте для слова 'algorithm' среднее количество упоминаний на одну книгу в каждом десятилетии XX века (с 1900 по 1999 год).
 Столбцы: decade (например, 1900, 1910...), total_mentions, total_books, mentions_per_book.
+
+SELECT
+  CAST(FLOOR(y.year / 10) * 10 AS INT64) AS decade,
+  SUM(y.term_frequency) AS total_mentions,
+  SUM(y.document_frequency) AS total_books,
+  SAFE_DIVIDE(SUM(y.term_frequency), SUM(y.document_frequency)) AS mentions_per_book
+FROM `bigquery-public-data.google_books_ngrams_2020.eng_1`
+CROSS JOIN UNNEST(years) AS y
+WHERE term = 'algorithm'
+  AND y.year BETWEEN 1900 AND 1999
+GROUP BY decade
+ORDER BY decade;
+
 
 7. Переключитесь на таблицу словосочетаний из двух слов (bigquery-public-data.google_books_ngrams_2020.eng_2). Найдите топ-5 самых популярных фраз, начинающихся со слова 'artificial ' (с пробелом), в 2019 году. Обратите внимание, что в таблице eng_2 могут встречаться теги частей речи (например, _NOUN, _ADJ), их нужно отфильтровать, оставив только чистые слова (без символа _).
 Столбцы: term, freq_2019.
