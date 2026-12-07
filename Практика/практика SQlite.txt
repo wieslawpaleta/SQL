@@ -180,7 +180,26 @@ LIMIT 1;
 (по суммарному количеству штук в invoice_items). 
 Выведи название трека и сколько раз его купили.
 
+SELECT 
+    t.Name AS TrackName,
+    SUM(il.Quantity) AS TotalSold
+FROM Track t
+JOIN InvoiceLine il ON t.TrackId = il.TrackId
+GROUP BY t.TrackId, t.Name
+ORDER BY TotalSold DESC
+LIMIT 1;
+
 
 18. Для каждого клиента выведи его имя, 
 фамилию и дату его самой первой покупки. 
 Используй подзапрос или оконную функцию.
+
+SELECT 
+    c.FirstName,
+    c.LastName,
+    (
+        SELECT MIN(i.InvoiceDate)
+        FROM Invoice i
+        WHERE i.CustomerId = c.CustomerId
+    ) AS FirstPurchaseDate
+FROM Customer c;
