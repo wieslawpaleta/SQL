@@ -261,3 +261,50 @@ FROM (
     FROM employees
 )
 WHERE salary > avg_dept_salary;
+
+14. Выведите имя, фамилию сотрудника, название его города (city) и 
+название страны (country_name), в которой он работает. 
+Используйте таблицы employees, departments, locations и countries. 
+
+SELECT 
+    e.first_name,
+    e.last_name,
+    l.city,
+    c.country_name
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id
+JOIN locations l ON d.location_id = l.location_id
+JOIN countries C ON l.country_id = c.country_id;
+
+
+15. Найдите двух самых высокооплачиваемых сотрудников в каждом департаменте. 
+Выведите department_id, имя, фамилию, зарплату и позицию в рейтинге. 
+Если зарплаты совпадают, используйте DENSE_RANK().
+
+WITH RankedEmployees AS (
+    SELECT
+        department_id,
+        first_name,
+        last_name,
+        salary,
+        DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)
+        AS rnk
+    FROM employees
+    WHERE department_id IS NOT NULL
+)
+
+SELECT
+    department_id,
+    first_name,
+    last_name,
+    salary,
+    rnk
+FROM RankedEmployees
+WHERE rnk <= 2;
+
+
+16. Выведите имя, фамилию, дату найма (hire_date) и количество полных лет работы в компании на сегодняшний день для сотрудников, которые работают в компании более 20 лет (в стандартной базе HR данные старые, поэтому порог в 20 лет подойдёт отлично). Отсортируйте по стажу по убыванию. 
+17. Для сотрудников отдела с department_id = 50 выведите имя, фамилию, зарплату (отсортированную по убыванию) и зарплату сотрудника, который идёт сразу за ним в этом списке. Также посчитайте разницу между их зарплатами.
+18. Найдите всех сотрудников, которые меняли должность хотя бы один раз (их employee_id есть в таблице job_history). Выведите имя, фамилию сотрудника, название его предыдущей должности (job_title из jobs) и название текущей должности.
+ Выведите названия всех департаментов (department_name), в которых на данный момент не числится ни одного сотрудника. 
+
