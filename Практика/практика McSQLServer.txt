@@ -425,3 +425,57 @@ SELECT
     REGEXP_SUBSTR(ProductNumber, '^[A-Z]+') AS LetterPrefix
 FROM 
     Production.Product;
+
+
+Задание 16: Накопительный итог (Running Total)
+
+• Цель: Посчитать выручку по каждому месяцу 2013 года и добавить столбец с накопительным итогом (суммой выручки с начала года по текущий месяц включительно).
+• Таблица: Sales.SalesOrderHeader
+• Подсказка: Сначала сгруппируйте данные по месяцу (MONTH(OrderDate)), а затем используйте оконную функцию SUM(...) OVER (ORDER BY ...).
+
+WITH MonthlySales AS (
+    SELECT 
+        MONTH(OrderDate) AS OrderMonth,
+        SUM(SubTotal) AS MonthlyRevenue
+    FROM Sales.SalesOrderHeader
+    WHERE YEAR(OrderDate) = 2013
+    GROUP BY MONTH(OrderDate)
+)
+SELECT 
+    OrderMonth,
+    MonthlyRevenue,
+    SUM(MonthlyRevenue) OVER (ORDER BY OrderMonth) AS RunningTotal
+FROM MonthlySales
+ORDER BY OrderMonth;
+
+
+Задание 17: Оператор CROSS APPLY (Топ-N записей для каждой группы)
+
+• Цель: Для каждой подкатегории товаров вывести 2 самых дорогих товара (их Name и ListPrice).
+• Таблицы: Production.ProductSubcategory и Production.Product
+• Подсказка: Используйте CROSS APPLY с вложенным запросом SELECT TOP 2 ... внутри.
+
+
+
+Задание 18: Рекурсивный CTE (Иерархия сотрудников)
+
+• Цель: Построить иерархию подчиненности сотрудников в компании, показав уровень вложенности (OrganizationLevel) и путь к сотруднику через его ID.
+• Таблица: HumanResources.Employee
+• Подсказка: В AdventureWorks2025 для иерархии используется тип данных hierarchyid (OrganizationNode). Используйте метод .GetAncestor(1) для поиска руководителя в рекурсивном CTE.
+
+
+Задание 19: Поворот таблицы с помощью PIVOT
+
+• Цель: Показать количество сотрудников в разрезе пола (Gender: M и F) для каждого семейного положения (MaritalStatus: S и M) в виде матрицы.
+• Таблица: HumanResources.Employee
+• Подсказка: Используйте оператор PIVOT (COUNT(...) FOR Gender IN ([M], [F])).
+
+
+
+Задание 20: Новая функция SQL Server 2025 — REGEXP_COUNT
+
+• Цель: Посчитать, сколько отдельных слов встречается в каждом описании товара, и вывести топ-10 самых длинных (по количеству слов) описаний.
+• Таблица: Production.ProductDescription
+• Подсказка: Используйте новую функцию SQL Server 2025 REGEXP_COUNT(столбец, 'шаблон') с шаблоном для поиска слов '\b\w+\b'.
+
+
