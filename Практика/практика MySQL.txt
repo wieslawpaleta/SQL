@@ -362,3 +362,46 @@ SELECT
 FROM film
 WHERE description LIKE '%Drama%' 
   AND description LIKE '%Robot%';
+
+
+28. Условие: Выведите названия всех фильмов, 
+в которых снимался актер с фамилией DAVIS, 
+но не снимался ни один актер с фамилией WILLIAMS.
+
+SELECT DISTINCT f.title
+FROM film f
+JOIN film_actor fa ON f.film_id = fa.film_id
+JOIN actor a ON fa.actor_id = a.actor_id
+WHERE a.last_name = 'DAVIS'
+  AND f.film_id NOT IN (
+      SELECT fa2.film_id
+      FROM film_actor fa2
+      JOIN actor a2 ON fa2.actor_id = a2.actor_id
+      WHERE a2.last_name = 'WILLIAMS'
+  )
+ORDER BY f.title;
+
+
+29. Рассчитайте общую выручку по каждой категории фильмов 
+и покажите, какую долю (в процентах, с округлением до 2 знаков) 
+она составляет от всей выручки проката. Отсортируйте 
+по убыванию доли.
+
+SELECT 
+    c.name AS category_name,
+    SUM(p.amount) AS category_revenue,
+    ROUND(SUM(p.amount) * 100.0 / SUM(SUM(p.amount)) OVER (), 2) AS revenue_share_pct
+FROM category c
+JOIN film_category fc ON c.category_id = fc.category_id
+JOIN inventory i ON fc.film_id = i.film_id
+JOIN rental r ON i.inventory_id = r.inventory_id
+JOIN payment p ON r.rental_id = p.rental_id
+GROUP BY c.category_id, c.name
+ORDER BY revenue_share_pct DESC;
+
+
+30. Для каждой категории фильмов найдите 2 фильма, которые принесли больше всего денег. Выведите название категории, название фильма, выручку по нему и его место в рейтинге категории.
+
+31. Найдите клиентов (first_name, last_name, email), которые не брали фильмы в прокат в течение последних 6 месяцев относительно самой последней даты аренды в базе данных.
+
+32. Выведите список всех фильмов с рейтингом 'NC-17', а в соседнем столбце перечислите имена и фамилии всех актеров этого фильма через запятую в одну строку.
