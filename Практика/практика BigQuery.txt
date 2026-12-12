@@ -129,6 +129,26 @@ GROUP BY decade
 ORDER BY decade;
 
 
-7. Переключитесь на таблицу словосочетаний из двух слов (bigquery-public-data.google_books_ngrams_2020.eng_2). Найдите топ-5 самых популярных фраз, начинающихся со слова 'artificial ' (с пробелом), в 2019 году. Обратите внимание, что в таблице eng_2 могут встречаться теги частей речи (например, _NOUN, _ADJ), их нужно отфильтровать, оставив только чистые слова (без символа _).
+7. Переключитесь на таблицу словосочетаний из двух слов 
+(bigquery-public-data.google_books_ngrams_2020.eng_2). 
+Найдите топ-5 самых популярных фраз, начинающихся 
+со слова 'artificial ' (с пробелом), в 2019 году. 
+Обратите внимание, что в таблице eng_2 могут встречаться 
+теги частей речи (например, _NOUN, _ADJ), 
+их нужно отфильтровать, оставив только чистые слова 
+(без символа _).
 Столбцы: term, freq_2019.
 
+SELECT
+  term,
+  y.term_frequency AS freq_2019
+FROM
+  `bigquery-public-data.google_books_ngrams_2020.eng_2`,
+  UNNEST(years) AS y
+WHERE
+  term LIKE 'artificial %'
+  AND term NOT LIKE r'%\_%'
+  AND y.year = 2019
+ORDER BY
+  freq_2019 DESC
+LIMIT 5;
