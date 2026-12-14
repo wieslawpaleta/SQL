@@ -203,3 +203,49 @@ SELECT
         WHERE i.CustomerId = c.CustomerId
     ) AS FirstPurchaseDate
 FROM Customer c;
+
+19.
+Найди по 3 самых длинных трека в каждом жанре. 
+Выведи название жанра, название трека, 
+длительность в миллисекундах и его место (ранг) внутри жанра.
+
+WITH RankedTracks AS (
+    SELECT 
+        g.Name AS Genre,
+        t.Name AS Track,
+        t.Milliseconds,
+        ROW_NUMBER() OVER (PARTITION BY g.GenreId ORDER BY t.Milliseconds DESC) AS RankInGenre
+    FROM Track t
+    JOIN Genre g ON t.GenreId = g.GenreId
+)
+SELECT Genre, Track, Milliseconds, RankInGenre
+FROM RankedTracks
+WHERE RankInGenre <= 3;
+
+
+20. 
+Посчитай общую выручку за каждый год (из таблицы Invoice). 
+Выведи год, выручку за этот год и выручку за предыдущий год.
+
+WITH YearlySales AS (
+    SELECT 
+        strftime('%Y', InvoiceDate) AS SalesYear,
+        ROUND(SUM(Total), 2) AS CurrentYearTotal
+    FROM Invoice
+    GROUP BY SalesYear
+)
+SELECT 
+    SalesYear,
+    CurrentYearTotal,
+    LAG(CurrentYearTotal) OVER (ORDER BY SalesYear) AS PreviousYearTotal
+FROM YearlySales;
+
+
+21. 
+Выведи список всех жанров, сумму продаж по каждому из них и процентную долю этого жанра от общей выручки всего магазина (округли до 2 знаков).
+22.
+Найди клиентов, которые за всё время покупали музыку исключительно одного жанра. Выведи их имя, фамилию и название этого жанра.
+23.
+Найди все плейлисты, в которых меньше 10 треков (включая пустые, где 0 треков). Выведи название плейлиста и количество треков в нём.
+24. 
+Для каждого клиента посчитай, сколько дней прошло между его самой первой и самой последней покупкой. Отсортируй по убыванию.
