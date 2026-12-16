@@ -320,9 +320,41 @@ ORDER BY category_name, unit_price DESC;
 
 
 26. Сотрудники и их руководители (Self-Join)
-В таблице employees есть колонка reports_to, указывающая на ID руководителя. Вывести имя и фамилию каждого сотрудника (одним столбцом employee_name) и имя и фамилию его руководителя (manager_name). Если руководителя нет, вывести 'Нет руководителя'.
+В таблице employees есть колонка reports_to, указывающая на ID руководителя. 
+Вывести имя и фамилию каждого сотрудника (одним столбцом employee_name) и 
+имя и фамилию его руководителя (manager_name). Если руководителя нет, 
+вывести 'Нет руководителя'.
+
+SELECT
+    e.first_name || ' ' || e.last_name AS employee_name,
+    COALESCE(m.first_name || ' ' || m.last_name, 'Нет руководителя') AS manager_name
+FROM employees AS e
+LEFT JOIN employees AS m
+    ON e.reports_to = m.employee_id
+ORDER BY employee_name;
+
+
 27. Популярные связки товаров
-Найти пары товаров (product_id), которые чаще всего покупают вместе в одном заказе. Вывести ID первого товара, ID второго товара (чтобы пары не дублировались, используй условие a.product_id < b.product_id) и количество заказов, в которых они встретились вместе. Показать топ-10 таких пар.
+Найти пары товаров (product_id), которые 
+чаще всего покупают вместе в одном заказе. 
+Вывести ID первого товара, ID второго товара 
+(чтобы пары не дублировались, используй условие a.product_id < b.product_id) 
+и количество заказов, в которых они встретились вместе. 
+Показать топ-10 таких пар.
+
+SELECT
+	a.product_id AS product_id_1,
+	b.product_id AS product_id_2,
+	COUNT(DISTINCT a.order_id) AS orders_count
+FROM order_details AS a
+JOIN order_details AS b
+	ON a.order_id = b.order_id
+	AND a.product_id < b.product_id
+GROUP BY a.product_id, b.product_id
+ORDER BY orders_count DESC, product_id_1, product_id_2
+LIMIT 10;
+
+
 28. Доля выручки каждой категории
 Посчитать общую выручку с учетом скидки по каждой категории товаров (category_name) за все время, а также вычислить, какой процент от общей выручки всей компании приносит каждая категория (округлить до 2 знаков). Отсортировать по убыванию доли.
 29. Клиенты с «заброшенными» заказами
