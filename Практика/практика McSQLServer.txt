@@ -455,13 +455,30 @@ ORDER BY OrderMonth;
 • Таблицы: Production.ProductSubcategory и Production.Product
 • Подсказка: Используйте CROSS APPLY с вложенным запросом SELECT TOP 2 ... внутри.
 
+SELECT 
+    ps.Name AS SubcategoryName,
+    top_p.Name AS ProductName,
+    top_p.ListPrice
+FROM Production.ProductSubcategory AS ps
+CROSS APPLY (
+    SELECT TOP 2 
+        p.Name, 
+        p.ListPrice
+    FROM Production.Product AS p
+    WHERE p.ProductSubcategoryID = ps.ProductSubcategoryID
+    ORDER BY p.ListPrice DESC
+) AS top_p
+ORDER BY ps.Name, top_p.ListPrice DESC;
 
 
 Задание 18: Рекурсивный CTE (Иерархия сотрудников)
 
-• Цель: Построить иерархию подчиненности сотрудников в компании, показав уровень вложенности (OrganizationLevel) и путь к сотруднику через его ID.
+• Цель: Построить иерархию подчиненности сотрудников в компании, 
+показав уровень вложенности (OrganizationLevel) и путь к сотруднику через его ID.
 • Таблица: HumanResources.Employee
-• Подсказка: В AdventureWorks2025 для иерархии используется тип данных hierarchyid (OrganizationNode). Используйте метод .GetAncestor(1) для поиска руководителя в рекурсивном CTE.
+• Подсказка: В AdventureWorks2025 для иерархии используется тип данных hierarchyid 
+(OrganizationNode). Используйте метод .GetAncestor(1) 
+для поиска руководителя в рекурсивном CTE.
 
 
 Задание 19: Поворот таблицы с помощью PIVOT
