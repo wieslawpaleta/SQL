@@ -400,8 +400,43 @@ GROUP BY c.category_id, c.name
 ORDER BY revenue_share_pct DESC;
 
 
-30. Для каждой категории фильмов найдите 2 фильма, которые принесли больше всего денег. Выведите название категории, название фильма, выручку по нему и его место в рейтинге категории.
+30. Для каждой категории фильмов найдите 2 фильма, 
+которые принесли больше всего денег. 
+Выведите название категории, название фильма, 
+выручку по нему и его место в рейтинге категории.
 
-31. Найдите клиентов (first_name, last_name, email), которые не брали фильмы в прокат в течение последних 6 месяцев относительно самой последней даты аренды в базе данных.
+WITH FilmRevenue AS (
+    SELECT 
+        c.name AS category_name,
+        f.title AS film_title,
+        SUM(p.amount) AS total_revenue,
+        DENSE_RANK() OVER (
+            PARTITION BY c.category_id 
+            ORDER BY SUM(p.amount) DESC
+        ) AS rank_in_category
+    FROM category c
+    JOIN film_category fc ON c.category_id = fc.category_id
+    JOIN film f ON fc.film_id = f.film_id
+    JOIN inventory i ON f.film_id = i.film_id
+    JOIN rental r ON i.inventory_id = r.inventory_id
+    JOIN payment p ON r.rental_id = p.rental_id
+    GROUP BY c.category_id, c.name, f.film_id, f.title
+)
+SELECT 
+    category_name, 
+    film_title, 
+    total_revenue, 
+    rank_in_category
+FROM FilmRevenue
+WHERE rank_in_category <= 2
+ORDER BY category_name, rank_in_category;
 
-32. Выведите список всех фильмов с рейтингом 'NC-17', а в соседнем столбце перечислите имена и фамилии всех актеров этого фильма через запятую в одну строку.
+
+31. Найдите клиентов (first_name, last_name, email), 
+которые не брали фильмы в прокат 
+в течение последних 6 месяцев относительно 
+самой последней даты аренды в базе данных.
+
+32. Выведите список всех фильмов с рейтингом 'NC-17', 
+а в соседнем столбце перечислите имена и 
+фамилии всех актеров этого фильма через запятую в одну строку.
