@@ -152,3 +152,39 @@ WHERE
 ORDER BY
   freq_2019 DESC
 LIMIT 5;
+
+
+BigQuery  bigquery-public-data.covid19_google_mobility.mobility_report
+
+Задача 1. Базовая фильтрация и сортировка (Уровень: Начальный)
+
+Условие: Найдите топ-5 дат в Польше (Poland), когда посещаемость парков 
+(parks_percent_change_from_baseline) выросла сильнее всего по сравнению с базовым периодом. 
+Выведите дату и процент изменения. Учитывайте данные только на уровне всей страны 
+(где не указаны конкретные регионы и города).
+
+SELECT 
+  date,
+  parks_percent_change_from_baseline
+FROM `bigquery-public-data.covid19_google_mobility.mobility_report`
+WHERE country_region = 'Poland'
+  AND sub_region_1 IS NULL
+  AND sub_region_2 IS NULL
+  AND metro_area IS NULL
+ORDER BY parks_percent_change_from_baseline DESC
+LIMIT 5;
+
+
+Задача 2. Агрегация и группировка (Уровень: Средний)
+
+Условие: Посчитайте среднее изменение посещаемости рабочих мест (workplaces_percent_change_from_baseline) за 2020 год для каждой страны, у которой есть данные. Выведите топ-10 стран с самым сильным падением посещаемости офисов, округлив среднее значение до 2 знаков после запятой.
+
+
+Задача 3. Оконные функции / Window Functions (Уровень: Продвинутый)
+
+Условие: Для Германии (Germany) на уровне всей страны рассчитайте скользящее среднее за 7 дней (текущий день + 6 предыдущих) для посещаемости продуктовых магазинов и аптек (grocery_and_pharmacy_percent_change_from_baseline) в марте 2020 года.
+
+
+Задача 4. CTE и сравнение периодов (Уровень: Продвинутый)
+
+Условие: Сравните среднюю посещаемость транзитных станций (transit_stations_percent_change_from_baseline) в апреле 2020 года и в апреле 2021 года для 5 крупнейших европейских стран (Германия, Франция, Италия, Испания, Польша). Покажите разницу в процентных пунктах между этими двумя периодами.
