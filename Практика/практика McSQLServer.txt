@@ -470,29 +470,44 @@ CROSS APPLY (
 ) AS top_p
 ORDER BY ps.Name, top_p.ListPrice DESC;
 
-
-Задание 18: Рекурсивный CTE (Иерархия сотрудников)
-
-• Цель: Построить иерархию подчиненности сотрудников в компании, 
-показав уровень вложенности (OrganizationLevel) и путь к сотруднику через его ID.
-• Таблица: HumanResources.Employee
-• Подсказка: В AdventureWorks2025 для иерархии используется тип данных hierarchyid 
-(OrganizationNode). Используйте метод .GetAncestor(1) 
-для поиска руководителя в рекурсивном CTE.
+Deutsch MSSeverSQL
 
 
-Задание 19: Поворот таблицы с помощью PIVOT
+Aufgabe 1: Einsteiger (Filtern und Sortieren)
 
-• Цель: Показать количество сотрудников в разрезе пола (Gender: M и F) для каждого семейного положения (MaritalStatus: S и M) в виде матрицы.
-• Таблица: HumanResources.Employee
-• Подсказка: Используйте оператор PIVOT (COUNT(...) FOR Gender IN ([M], [F])).
+Aufgabenstellung:
+Finde alle Produkte aus der Tabelle Production.Product, 
+die schwarz ('Black') sind und einen Listenpreis (ListPrice) 
+von mehr als 1.000 haben. Zeige den Produktnamen, 
+die Produktnummer und den Listenpreis an, 
+sortiert nach dem höchsten Preis zuerst.
+
+SELECT 
+    Name, 
+    ProductNumber, 
+    ListPrice
+FROM Production.Product
+WHERE Color = 'Black' 
+  AND ListPrice > 1000
+ORDER BY ListPrice DESC;
 
 
+Aufgabe 2: Fortgeschritten (Joins und Aggregation)
 
-Задание 20: Новая функция SQL Server 2025 — REGEXP_COUNT
+Aufgabenstellung:
+Ermittle die Top 5 Kunden (Vorname und Nachname), 
+die insgesamt den höchsten Umsatz (TotalDue) generiert haben. 
+Gib zusätzlich die Anzahl ihrer Bestellungen aus.
 
-• Цель: Посчитать, сколько отдельных слов встречается в каждом описании товара, и вывести топ-10 самых длинных (по количеству слов) описаний.
-• Таблица: Production.ProductDescription
-• Подсказка: Используйте новую функцию SQL Server 2025 REGEXP_COUNT(столбец, 'шаблон') с шаблоном для поиска слов '\b\w+\b'.
-
-
+SELECT TOP 5
+    p.FirstName,
+    p.LastName,
+    COUNT(soh.SalesOrderID) AS AnzahlBestellungen,
+    SUM(soh.TotalDue) AS Gesamtumsatz
+FROM Sales.SalesOrderHeader AS soh
+INNER JOIN Sales.Customer AS c 
+    ON soh.CustomerID = c.CustomerID
+INNER JOIN Person.Person AS p 
+    ON c.PersonID = p.BusinessEntityID
+GROUP BY p.FirstName, p.LastName
+ORDER BY Gesamtumsatz DESC;
