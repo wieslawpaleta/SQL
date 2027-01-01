@@ -431,12 +431,58 @@ FROM FilmRevenue
 WHERE rank_in_category <= 2
 ORDER BY category_name, rank_in_category;
 
+Sakila deutsch
 
-31. Найдите клиентов (first_name, last_name, email), 
-которые не брали фильмы в прокат 
-в течение последних 6 месяцев относительно 
-самой последней даты аренды в базе данных.
 
-32. Выведите список всех фильмов с рейтингом 'NC-17', 
-а в соседнем столбце перечислите имена и 
-фамилии всех актеров этого фильма через запятую в одну строку.
+Aufgabe 1: Einfaches Filtern & Sortieren (Einstieg)
+
+Aufgabenstellung:
+Finde alle Filme aus der Tabelle film, 
+die länger als 120 Minuten dauern und 
+eine Altersfreigabe (rating) von 'PG-13' haben. 
+Gib nur den Titel (title) und die Länge (length) 
+aus und sortiere das Ergebnis absteigend nach der Filmlänge
+
+SELECT title, length
+FROM film
+WHERE length > 120 
+  AND rating = 'PG-13'
+ORDER BY length DESC;
+
+
+Aufgabe 2: Tabellen verknüpfen & Gruppieren (Mittel)
+
+Aufgabenstellung:
+Ermittle, wie viele Filme jeder Schauspieler gedreht hat. 
+Zeige den Vornamen (first_name), den Nachnamen (last_name) 
+und die Anzahl der Filme an. Sortiere die Liste so, 
+dass der Schauspieler mit den meisten Filmen ganz oben steht.
+
+SELECT
+	a.first_name,
+    a.last_name,
+    COUNT(fa.film_id) AS anzahl_filme
+FROM actor a
+JOIN film_actor fa ON a.actor_id = fa.actor_id
+GROUP BY a.actor_id, a.first_name, a.last_name
+ORDER BY anzahl_filme DESC;
+
+
+Aufgabe 3: Mehrere Joins & Umsatzberechnung (Fortgeschritten)
+
+Aufgabenstellung:
+Berechne den Gesamtumsatz für jede Filmkategorie 
+(z. B. Action, Comedy) und zeige die Top 5 
+der umsatzstärksten Kategorien an.
+
+SELECT 
+    c.name AS kategorie, 
+    SUM(p.amount) AS gesamtumsatz
+FROM category c
+JOIN film_category fc ON c.category_id = fc.category_id
+JOIN inventory i ON fc.film_id = i.film_id
+JOIN rental r ON i.inventory_id = r.inventory_id
+JOIN payment p ON r.rental_id = p.rental_id
+GROUP BY c.category_id, c.name
+ORDER BY gesamtumsatz DESC
+LIMIT 5;
